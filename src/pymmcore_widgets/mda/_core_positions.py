@@ -148,6 +148,13 @@ class CoreConnectedPositionTable(PositionTable):
             self._set_position_table_editable(False)
             value = tuple(value)
 
+    def hcsWizard(self) -> HCSWizard:
+        """Return the HCS wizard behind the "Well Plate..." button.
+
+        The wizard is created on first use.
+        """
+        return self._hcs
+
     # ----------------------- private methods -----------------------
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
