@@ -110,10 +110,8 @@ When a `feat/*` or `fix/*` branch is proven and general, open a pull request fro
 - `feat/pfs-toggle-widget`: ContinuousFocusWidget, a continuous-focus (PFS) button with a live status indicator and pluggable status sources.
 - `patch/lab-tweaks`: lab-specific behaviour and fixes not yet upstreamed (PropertyWidget thread fix, autofocus restore, off-thread move-to-selection, per-position-only autofocus).
 - `fix/exposure-widget-thread-safety`: an upstream bug fix, open as PR #563.
-- `fix/mda-fov-update`: the position table keeps all positions when the FOV size changes, and the HCS wizard uses the table's core. Open upstream as PR #564.
-- `fix/mda-no-zero-position`: the MDA position table starts empty instead of with a row at 0, 0, 0. Open upstream as PR #567.
-- `fix/ome-tiff-multiposition-name`: the save name counts up after a multi-position OME-TIFF run, which ome-writers writes as a folder. Open upstream as PR #568.
-- `fix/tiff-sequence-writer`: the save widget no longer offers tiff-sequence, which pymmcore-plus can no longer write, and always shows the name with its extension. Open upstream as PR #569.
+
+Merged upstream and no longer in the rebuild: `fix/af-per-position-after-run` (#565), `fix/mda-fov-update` (#564), `fix/mda-no-zero-position` (#567), `fix/ome-tiff-multiposition-name` (#568) and `fix/tiff-sequence-writer` (#569).
 
 ## Rebuild
 
@@ -139,10 +137,6 @@ git merge --no-edit origin/feat/stage-map
 git merge --no-edit origin/feat/pfs-toggle-widget
 git merge --no-edit origin/patch/lab-tweaks
 git merge --no-edit origin/fix/exposure-widget-thread-safety
-git merge --no-edit origin/fix/mda-fov-update
-git merge --no-edit origin/fix/mda-no-zero-position
-git merge --no-edit origin/fix/ome-tiff-multiposition-name
-git merge --no-edit origin/fix/tiff-sequence-writer
 git push --force origin pertzlab
 git tag pertzlab-YYYY.MM.N
 git push origin pertzlab-YYYY.MM.N
@@ -154,7 +148,8 @@ What each step does:
 
 - `pertzlab-prev` remembers where the old build was, so this file and `.gitattributes` can be copied onto the fresh base before merging. They must be in place before the merges, because git reads `.gitattributes` from the branch you merge into.
 - The branches merge one at a time on purpose. If you merge them all in one command, git gives up at the first conflict and `rerere` cannot help. One at a time, a conflict stops only that merge: fix it, run `git commit`, and continue with the next line.
-- Known conflict: `fix/mda-fov-update` and commit da01635 in `patch/lab-tweaks` both change `_update_fov_size()` in `mda/_core_positions.py`. Take the `fix/mda-fov-update` version of the whole function; it fixes the same problem in a better way. Remove this note when da01635 leaves `patch/lab-tweaks` or the upstream PR merges.
+- Known conflict: commit da01635 in `patch/lab-tweaks` changes `_update_fov_size()` in `mda/_core_positions.py`, which upstream rewrote in PR #564. Take the upstream version of the whole function; it fixes the same problem in a better way. Remove this note when da01635 leaves `patch/lab-tweaks`.
+- Known conflict: commit 3f6f23e in `feat/stage-map` changes `HCSWizard(self)` to `HCSWizard(self, mmcore=self._mmc)` in `mda/_core_positions.py`. Upstream PR #564 has the same line, so take the upstream version.
 - The merges use `origin/...` so they pick up what is actually pushed to this repo.
 
 Why rebuilding from scratch is not painful:
@@ -165,4 +160,6 @@ Why rebuilding from scratch is not painful:
 
 Rebuild when upstream `main` moves to a new base, when a branch above gets new commits, or when an upstream pull request merges (then remove its branch from the list). Tag every build that a microscope installs, so a run can always be traced back to the exact widget code.
 
-Current base: 3761a9d (upstream main as of 2026-11).
+Current base: 6561721 (upstream main as of 2026-11-28).
+
+Build pertzlab-2026.11.2 was made by cherry-picking the branch commits onto the base instead of merging, and it leaves out da01635 and 7025df0 (a copy of 66d974d, which comes from `fix/exposure-widget-thread-safety`). Both are still in `patch/lab-tweaks`; remove them there so the next merge rebuild gives the same code.
