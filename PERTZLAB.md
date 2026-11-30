@@ -111,7 +111,7 @@ When a `feat/*` or `fix/*` branch is proven and general, open a pull request fro
 - `patch/lab-tweaks`: lab-specific behaviour and fixes not yet upstreamed (PropertyWidget thread fix, autofocus restore, off-thread move-to-selection, per-position-only autofocus).
 - `fix/exposure-widget-thread-safety`: an upstream bug fix, open as PR #563.
 
-Merged upstream and no longer in the rebuild: `fix/af-per-position-after-run` (#565), `fix/mda-fov-update` (#564), `fix/mda-no-zero-position` (#567), `fix/ome-tiff-multiposition-name` (#568) and `fix/tiff-sequence-writer` (#569).
+Merged upstream and no longer in the rebuild: `fix/af-per-position-after-run` (#565), `fix/mda-fov-update` (#564), `fix/mda-no-zero-position` (#567), `fix/ome-tiff-multiposition-name` (#568) and `fix/tiff-sequence-writer` (#569). Their last state is kept as `backup/<branch name>`, for example `backup/fix/mda-fov-update`, together with old fix branches that were merged into `feat/stage-map`. `backup/patch/lab-tweaks` is `patch/lab-tweaks` before it was rebased onto upstream main 6561721 in 2026-11.
 
 ## Rebuild
 
@@ -148,8 +148,6 @@ What each step does:
 
 - `pertzlab-prev` remembers where the old build was, so this file and `.gitattributes` can be copied onto the fresh base before merging. They must be in place before the merges, because git reads `.gitattributes` from the branch you merge into.
 - The branches merge one at a time on purpose. If you merge them all in one command, git gives up at the first conflict and `rerere` cannot help. One at a time, a conflict stops only that merge: fix it, run `git commit`, and continue with the next line.
-- Known conflict: commit da01635 in `patch/lab-tweaks` changes `_update_fov_size()` in `mda/_core_positions.py`, which upstream rewrote in PR #564. Take the upstream version of the whole function; it fixes the same problem in a better way. Remove this note when da01635 leaves `patch/lab-tweaks`.
-- Known conflict: commit 3f6f23e in `feat/stage-map` changes `HCSWizard(self)` to `HCSWizard(self, mmcore=self._mmc)` in `mda/_core_positions.py`. Upstream PR #564 has the same line, so take the upstream version.
 - The merges use `origin/...` so they pick up what is actually pushed to this repo.
 
 Why rebuilding from scratch is not painful:
@@ -161,5 +159,3 @@ Why rebuilding from scratch is not painful:
 Rebuild when upstream `main` moves to a new base, when a branch above gets new commits, or when an upstream pull request merges (then remove its branch from the list). Tag every build that a microscope installs, so a run can always be traced back to the exact widget code.
 
 Current base: 6561721 (upstream main as of 2026-11-28).
-
-Build pertzlab-2026.11.2 was made by cherry-picking the branch commits onto the base instead of merging, and it leaves out da01635 and 7025df0 (a copy of 66d974d, which comes from `fix/exposure-widget-thread-safety`). Both are still in `patch/lab-tweaks`; remove them there so the next merge rebuild gives the same code.
